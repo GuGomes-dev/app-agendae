@@ -1,254 +1,263 @@
-  import {
-    View,
-    Text,
-    StyleSheet,
-    TextInput,
-    TouchableOpacity,
-    ActivityIndicator,
-    ScrollView,
-    Alert
-  } from "react-native";
-  import { useState, useEffect } from "react";
-  import axios from "axios";
-  import { useNavigation } from "@react-navigation/native";
-  import { Picker } from '@react-native-picker/picker';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+  ScrollView,
+  Alert
+} from "react-native";
+import { useState, useEffect } from "react";
+import axios from "axios";
+import { useNavigation } from "@react-navigation/native";
+import { Picker } from '@react-native-picker/picker';
 
-  const API_INSERT = 'http://ipDaMaquina:8000/api/criar-projeto'
-  const API_VIEW = 'http://ipDaMaquina:8000/api/usuario'
+const API_INSERT = 'http://192.168.15.105:8000/api/criar-projeto';
+const API_VIEW = 'http://192.168.15.105:8000/api/usuario';
 
-  export default function CadastroProjetoScreen() {
-    const [nome, setNome] = useState('');
-    const [descricao, setDescricao] = useState('');
-    const [usuario_id, setUsuario_id] = useState('');
-    const [loadingUsuario, setLoadingUsuario] = useState(true);
-    const [loadingProjetos, setLoadingProjetos] = useState(false);
-    const [error, setError] = useState(null);
-    const [usuario, setUsuario] = useState([]);
+const COLOR_PRIMARY = "#10A19A";
+const COLOR_SECONDARY = "#3686B7";
 
-    const navigation = useNavigation();
+export default function CadastroProjetoScreen() {
+  const [nome, setNome] = useState('');
+  const [descricao, setDescricao] = useState('');
+  const [usuario_id, setUsuario_id] = useState('');
+  const [loadingUsuario, setLoadingUsuario] = useState(true);
+  const [loadingProjetos, setLoadingProjetos] = useState(false);
+  const [error, setError] = useState(null);
+  const [usuario, setUsuario] = useState([]);
 
-    useEffect(() => {
-      axios.get(API_VIEW)
-        .then((response) => {
-          setUsuario(response.data);
-          setLoadingUsuario(false);
-        })
-        .catch((err) => {
-          console.error("Erro na requisição Axios:", err);
-          setError('Não foi possível carregar os Usuarios.');
-          setLoadingUsuario(false);
-        });
-    },[]);
+  const navigation = useNavigation();
 
-    if (loadingUsuario) {
-      return (
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#0000ff" />
-          <Text style={styles.loadingText}>Carregando usuarios...</Text>
-        </View>
-      );
-    }
-    
-    if (error) {
-      return (
-        <View style={styles.center}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      );
-    }
+  useEffect(() => {
+    axios.get(API_VIEW)
+      .then((response) => {
+        setUsuario(response.data);
+        setLoadingUsuario(false);
+      })
+      .catch((err) => {
+        console.error("Erro na requisição Axios:", err);
+        setError('Não foi possível carregar os Usuarios.');
+        setLoadingUsuario(false);
+      });
+  }, []);
 
-    const enviarDados = () =>{
-      if(!nome || !descricao || !usuario_id){
-        Alert.alert('Preencha todos os dados do formulário!')
-        return
-      }
-
-      setLoadingProjetos(true)
-
-      const dados = {
-        nome:nome,
-        descricao:descricao,
-        usuario_id:usuario_id
-      }
-
-      axios.post(API_INSERT, dados)
-        .then((response) => {
-          Alert.alert('Sucesso', 'Projeto criado com sucesso!');
-          setNome('');
-          setDescricao('');
-          setUsuario_id('');
-          navigation.goBack();
-        })
-        .catch((err) => {
-          console.error("Erro na requisição POST Axios:", err);
-          Alert.alert('Erro', 'Não foi possível criar o Projeto. Verifique a conexão.');
-        })
-        .finally(() => {
-          setLoadingProjetos(false);
-        });
-    };
-
+  if (loadingUsuario) {
     return (
-      <ScrollView style={styles.container}>
-
-        <TouchableOpacity style = {styles.buttonVoltar} onPress={()=>navigation.goBack()}>
-            <Text style={styles.buttonText}> Voltar</Text>
-        </TouchableOpacity>
-
-        <View style={styles.header}>
-          <Text style={styles.title}>Novo Projeto</Text>
-        </View>
-
-        <View style={styles.form}>
-          <Text style={styles.label}>Nome:</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="Digite o nome do projeto..."
-            value={nome}
-            onChangeText={setNome}
-          />
-
-          <Text style={styles.label}>Descrição:</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="descrição do projeto..."
-            value={descricao}
-            onChangeText={setDescricao}
-          />
-
-
-          <Text style={styles.label}>Usuário:</Text>
-
-          <View style={styles.containerSelect}>
-            <Picker
-              style={styles.picker}
-              selectedValue={usuario_id}
-              onValueChange={(idUsuario) => setUsuario_id(idUsuario)}
-            >
-              <Picker.Item
-                label="Selecione um Usuario"
-                value=""
-              />
-
-              {usuario.map((usuario)=> (
-                <Picker.Item
-                  key={usuario.id}
-                  label={usuario.nome}
-                  value={usuario.id}
-                />
-              )
-            )}
-            </Picker>
-          </View>
-
-          <TouchableOpacity style={styles.button}
-            onPress={enviarDados}
-            disabled={loadingProjetos}>
-            {loadingProjetos ? (
-              <ActivityIndicator color="#5B86B3"/>
-            ) : (
-              <Text style={styles.buttonText}>Salvar</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={COLOR_SECONDARY} />
+        <Text style={styles.loadingText}>Carregando...</Text>
+      </View>
     );
   }
 
-  const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: "#F4F6FA",
-      padding: 20
-    },
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
 
-    header: {
-      backgroundColor: "#5B86B3",
-      padding: 20,
-      borderRadius: 20,
-      marginBottom: 25,
-      alignItems: "center"
-    },
+  const enviarDados = () => {
+    if (!nome || !descricao || !usuario_id) {
+      Alert.alert('Preencha todos os dados do formulário!')
+      return
+    }
 
-    title: {
-      color: "#fff",
-      fontSize: 22,
-      fontWeight: "bold"
-    },
+    setLoadingProjetos(true)
 
-    subtitle: {
-      color: "#E6EEF7",
-      marginTop: 6,
-      fontSize: 13
-    },
+    const dados = {
+      nome: nome,
+      descricao: descricao,
+      usuario_id: usuario_id
+    }
 
-    form: {
-      backgroundColor: "#fff",
-      borderRadius: 18,
-      padding: 20,
-      elevation: 3
-    },
+    axios.post(API_INSERT, dados)
+      .then((response) => {
+        Alert.alert('Sucesso', 'Projeto criado com sucesso!');
+        setNome('');
+        setDescricao('');
+        setUsuario_id('');
+        navigation.goBack();
+      })
+      .catch((err) => {
+        console.error("Erro na requisição POST Axios:", err);
+        Alert.alert('Erro', 'Não foi possível criar o Projeto. Verifique a conexão.');
+      })
+      .finally(() => {
+        setLoadingProjetos(false);
+      });
+  };
 
-    label: {
-      fontSize: 14,
-      fontWeight: "600",
-      color: "#3E5F87",
-      marginTop: 12,
-      marginBottom: 6
-    },
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
-    input: {
-      backgroundColor: "#F7F8FA",
-      borderWidth: 1,
-      borderColor: "#D9E1EA",
-      borderRadius: 12,
-      paddingHorizontal: 14,
-      paddingVertical: 12,
-      fontSize: 15,
-      color: "#333"
-    },
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <Text style={styles.backLink}>‹ Voltar</Text>
+      </TouchableOpacity>
 
-    button: {
-      backgroundColor: "#5B86B3",
-      marginTop: 25,
-      paddingVertical: 15,
-      borderRadius: 14,
-      alignItems: "center"
-    },
+      <View style={styles.topBar}>
+        <Text style={styles.appName}>Novo Planejamento</Text>
+      </View>
 
-    buttonVoltar: {
-      backgroundColor: "#5B86B3",
-      marginBottom: 25,
-      width: "25%",
-      padding: 15,
-      borderRadius: 14,
-      alignItems: "flex-start"
-    },
+      <View style={styles.form}>
+        <Text style={styles.label}>Nome</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Digite o nome do projeto..."
+          value={nome}
+          onChangeText={setNome}
+        />
 
-    buttonText: {
-      color: "#fff",
-      fontSize: 16,
-      fontWeight: "bold",
-      textAlign: "center"
-    },
+        <Text style={styles.label}>Descrição</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Descrição do projeto..."
+          value={descricao}
+          onChangeText={setDescricao}
+        />
 
-    loadingText: {
-      marginTop: 10,
-      fontSize: 16
-    },
+        <Text style={styles.label}>Usuário</Text>
+        <View style={styles.containerSelect}>
+          <Picker
+            style={styles.picker}
+            selectedValue={usuario_id}
+            onValueChange={(idUsuario) => setUsuario_id(idUsuario)}
+          >
+            <Picker.Item label="Selecione um usuário" value="" />
 
-    errorText: {
-      color: "red",
-      fontSize: 16,
-      textAlign: "center"
-    },
-    picker: {
-      backgroundColor: "#F7F8FA",
-      borderWidth: 1,
-      borderColor: "#D9E1EA",
-      borderRadius: 12,
-      minHeight: 55,
-      justifyContent: "center",
-    },
+            {usuario.map((item) => (
+              <Picker.Item
+                key={item.id}
+                label={item.nome}
+                value={item.id}
+              />
+            ))}
+          </Picker>
+        </View>
 
-  });
+        <TouchableOpacity
+          style={styles.button}
+          onPress={enviarDados}
+          disabled={loadingProjetos}
+        >
+          {loadingProjetos ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Salvar</Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#F2F7F7"
+  },
+
+  content: {
+    padding: 20,
+    paddingBottom: 40
+  },
+
+  backLink: {
+    color: COLOR_SECONDARY,
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 15
+  },
+
+  topBar: {
+    paddingBottom: 15,
+    borderBottomWidth: 2,
+    borderBottomColor: COLOR_SECONDARY,
+    marginBottom: 20
+  },
+
+  appName: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: COLOR_SECONDARY
+  },
+
+  form: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: COLOR_SECONDARY,
+    marginTop: 12,
+    marginBottom: 6
+  },
+
+  input: {
+    backgroundColor: "#F7F8FA",
+    borderWidth: 1,
+    borderColor: "#D9E1EA",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: "#333"
+  },
+
+  containerSelect: {
+    backgroundColor: "#F7F8FA",
+    borderWidth: 1,
+    borderColor: "#D9E1EA",
+    borderRadius: 12,
+    overflow: "hidden"
+  },
+
+  picker: {
+    minHeight: 55,
+    justifyContent: "center"
+  },
+
+  button: {
+    backgroundColor: COLOR_PRIMARY,
+    marginTop: 25,
+    paddingVertical: 15,
+    borderRadius: 14,
+    alignItems: "center"
+  },
+
+  buttonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "bold",
+    textAlign: "center"
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center"
+  },
+
+  loadingText: {
+    marginTop: 10,
+    fontSize: 16,
+    color: COLOR_SECONDARY
+  },
+
+  errorText: {
+    color: "#D32F2F",
+    fontSize: 16,
+    textAlign: "center"
+  },
+
+});

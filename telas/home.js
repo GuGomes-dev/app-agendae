@@ -8,15 +8,18 @@ import {
   SafeAreaView,
   Modal
 } from "react-native";
-import React, { useState, useEffect, useCallback} from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
-
 import axios from "axios";
 
-const API_URL ="http://ipDaMaquina:8000/api/tarefa";
+const API_URL = "http://192.168.15.105:8000/api/tarefa";
+
+// Paleta de cores do app
+const COLOR_PRIMARY = "#10A19A";   // verde-azulado
+const COLOR_SECONDARY = "#3686B7"; // azul
 
 export default function HomeScreen() {
-  
+
   const [tarefas, setTarefas] = useState([]);
   const [selectedTask, setSelectedTask] = useState(null);
   const [modalVisible, setModalVisible] = useState(false);
@@ -26,8 +29,8 @@ export default function HomeScreen() {
 
   const navigation = useNavigation();
 
-    useFocusEffect(
-      useCallback(() => {
+  useFocusEffect(
+    useCallback(() => {
       axios.get(API_URL)
         .then((response) => {
           setTarefas(response.data);
@@ -38,20 +41,22 @@ export default function HomeScreen() {
           setError('Não foi possível carregar as Tarefas.');
           setLoading(false);
         });
-    },[]));
+    }, [])
+  );
 
+  // Define a cor de acordo com o status da tarefa
   const getStatusColor = (status) =>
-    status === "Concluída" ? "#4CAF50" : "#FF9800";
+    status === "Concluída" ? COLOR_PRIMARY : COLOR_SECONDARY;
 
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#0000ff" />
-        <Text style={styles.loadingText}>Carregando tarefas...</Text>
+        <ActivityIndicator size="large" color={COLOR_SECONDARY} />
+        <Text style={styles.loadingText}>Carregando...</Text>
       </View>
     );
   }
-  
+
   if (error) {
     return (
       <View style={styles.center}>
@@ -66,123 +71,77 @@ export default function HomeScreen() {
       <FlatList
         data={tarefas}
         keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
 
         ListHeaderComponent={
-          <View>
-
-            {/* HEADER AZUL */}
-            <View style={styles.header}>
-              <Text style={styles.greeting}>Bem-vindo ao TaskFlow</Text>
-              <Text style={styles.subtitle}>
-                Suas tarefas na palma da sua mão!
-              </Text>
-            </View>
-
-            {/* CARDS */}
-            <View style={styles.statsContainer}>
-
-              <View style={[styles.card, { backgroundColor: "#BBDEFB" }]}>
-                <Text style={[styles.cardNumber, { color: "#0D47A1" }]}>
-                  {tarefas.length}
-                </Text>
-                <Text style={styles.cardText}>Tarefas</Text>
-              </View>
-
-              <View style={[styles.card, { backgroundColor: "#C8E6C9" }]}>
-                <Text style={[styles.cardNumber, { color: "#1B5E20" }]}>
-                  {tarefas.filter(t => t.status === "Concluída").length}
-                </Text>
-                <Text style={styles.cardText}>Concluídas</Text>
-              </View>
-
-              <View style={[styles.card, { backgroundColor: "#FFE0B2" }]}>
-                <Text style={[styles.cardNumber, { color: "#E65100" }]}>
-                  {tarefas.filter(t => t.status === "Pendente").length}
-                </Text>
-                <Text style={styles.cardText}>Pendentes</Text>
-              </View>
-
-            </View>
-
-            <Text style={styles.sectionTitle}>Suas tarefas</Text>
-
+          <View style={styles.topBar}>
+            <Text style={styles.appName}>Minhas Tarefas</Text>
           </View>
         }
 
-        ListFooterComponent={
-          <TouchableOpacity 
-            style={styles.addButton}
-            onPress={() => navigation.navigate("CadastroTarefa")}
-          >
-            <Text style={styles.addButtonText}>+ Nova tarefa</Text>
-          </TouchableOpacity>
-        }
-
-        /* RENDER */
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={[
-              styles.taskCard,
-              {
-                borderLeftWidth: 5,
-                borderLeftColor: getStatusColor(item.status)
-              }
-            ]}
+            style={styles.row}
             onPress={() => {
               setSelectedTask(item);
               setModalVisible(true);
             }}
           >
-            <Text style={styles.taskTitle}>{item.titulo}</Text>
-            <Text
-              style={[
-                styles.taskStatus,
-                { color: getStatusColor(item.status) }
-              ]}
-            >
-              {item.status}
-            </Text>
+            <View style={styles.rowText}>
+              <Text style={styles.rowTitle}>{item.titulo}</Text>
+              <Text
+                style={[
+                  styles.rowStatus,
+                  { color: getStatusColor(item.status) }
+                ]}
+              >
+                {item.status}
+              </Text>
+            </View>
           </TouchableOpacity>
         )}
+
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>Nenhuma tarefa por aqui.</Text>
+        }
       />
 
-      {/* MODAL */}
-      <Modal visible={modalVisible} transparent animationType="fade">
+      {/* Botão flutuante no lugar do antigo botão de largura total */}
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate("CadastroTarefa")}
+      >
+        <Text style={styles.fabIcon}>+</Text>
+      </TouchableOpacity>
+
+      {/* Modal agora abre como um painel deslizando de baixo */}
+      <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
+          <View style={styles.modalSheet}>
+
+            <View style={styles.modalHandle} />
 
             <Text style={styles.modalTitle}>
               {selectedTask?.titulo}
             </Text>
 
-            <Text style={styles.modalLabel}>Descrição:</Text>
-            <Text style={styles.modalText}>
-              {selectedTask?.descricao}
-            </Text>
-
-            <Text style={styles.modalLabel}>Projeto:</Text>
-            <Text style={styles.modalText}>
-              {selectedTask?.projeto_nome}
-            </Text>
-
-            <Text style={styles.modalLabel}>Data final:</Text>
-            <Text style={styles.modalText}>
-              {selectedTask?.data_fim}
-            </Text>
-
-            <Text style={styles.modalLabel}>Status:</Text>
             <Text
               style={[
-                styles.modalBadge,
-                {
-                  backgroundColor: getStatusColor(
-                    selectedTask?.status
-                  )
-                }
+                styles.modalStatus,
+                { backgroundColor: getStatusColor(selectedTask?.status) }
               ]}
             >
               {selectedTask?.status}
             </Text>
+
+            <Text style={styles.modalLabel}>Descrição</Text>
+            <Text style={styles.modalText}>{selectedTask?.descricao}</Text>
+
+            <Text style={styles.modalLabel}>Projeto</Text>
+            <Text style={styles.modalText}>{selectedTask?.projeto_nome}</Text>
+
+            <Text style={styles.modalLabel}>Data final</Text>
+            <Text style={styles.modalText}>{selectedTask?.data_fim}</Text>
 
             <TouchableOpacity
               style={styles.closeButton}
@@ -203,147 +162,148 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: "#F4F6FA",
-    padding: 20
+    backgroundColor: "#F2F7F7"
   },
 
-  header: {
-    marginTop: 10,
-    marginBottom: 20,
-    padding: 20,
-    borderRadius: 20,
-    alignItems: "center",
-    backgroundColor: "#5B86B3"
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 100
   },
 
-  greeting: {
-    fontSize: 18,
+  topBar: {
+    paddingTop: 20,
+    paddingBottom: 15,
+    borderBottomWidth: 2,
+    borderBottomColor: COLOR_SECONDARY,
+    marginBottom: 15
+  },
+
+  appName: {
+    fontSize: 24,
     fontWeight: "bold",
-    color: "#fff"
+    color: COLOR_SECONDARY
   },
 
-  subtitle: {
-    color: "#E3F2FD",
-    marginTop: 5
-  },
-
-  statsContainer: {
+  row: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 20
-  },
-
-  card: {
-    width: "30%",
-    padding: 15,
-    borderRadius: 12,
     alignItems: "center",
-    elevation: 3
-  },
-
-  cardNumber: {
-    fontSize: 18,
-    fontWeight: "bold"
-  },
-
-  cardText: {
-    fontSize: 12,
-    color: "#555"
-  },
-
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 15,
-    color: "#3E5F87"
-  },
-
-  taskCard: {
     backgroundColor: "#fff",
-    padding: 18,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 3
+    borderRadius: 16,
+    padding: 14,
+    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2
   },
 
-  taskTitle: {
+  rowText: {
+    flex: 1
+  },
+
+  rowTitle: {
     fontSize: 16,
-    fontWeight: "600"
+    fontWeight: "600",
+    color: "#333"
   },
 
-  taskStatus: {
+  rowStatus: {
     fontSize: 13,
-    marginTop: 4
+    marginTop: 3,
+    fontWeight: "500"
   },
 
-  addButton: {
-    backgroundColor: "#5B86B3",
-    padding: 16,
-    borderRadius: 12,
+  emptyText: {
+    textAlign: "center",
+    marginTop: 40,
+    color: "#999"
+  },
+
+  fab: {
+    position: "absolute",
+    right: 24,
+    bottom: 30,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: COLOR_PRIMARY,
+    justifyContent: "center",
     alignItems: "center",
-    marginTop: 20,
-    marginBottom: 30
+    elevation: 5
   },
 
-  addButtonText: {
+  fabIcon: {
     color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold"
+    fontSize: 30,
+    fontWeight: "bold",
+    marginTop: -2
   },
 
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center"
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end"
   },
 
-  modalCard: {
+  modalSheet: {
     backgroundColor: "#fff",
-    padding: 25,
-    borderRadius: 15,
-    width: "80%"
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: 35
+  },
+
+  modalHandle: {
+    width: 40,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#ddd",
+    alignSelf: "center",
+    marginBottom: 15
   },
 
   modalTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 10,
-    color: "#3E5F87"
+    color: COLOR_SECONDARY,
+    marginBottom: 8
+  },
+
+  modalStatus: {
+    alignSelf: "flex-start",
+    color: "#fff",
+    fontWeight: "bold",
+    fontSize: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 15
   },
 
   modalLabel: {
-    fontSize: 13,
-    color: "#777",
+    fontSize: 12,
+    color: "#999",
     marginTop: 10
   },
 
   modalText: {
-    fontSize: 14,
-    marginTop: 3
-  },
-
-  modalBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    color: "white",
-    marginTop: 5,
-    alignSelf: "flex-start",
-    fontWeight: "bold"
+    fontSize: 15,
+    color: "#333",
+    marginTop: 2
   },
 
   closeButton: {
-    backgroundColor: "#5B86B3",
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 20,
-    alignItems: "center"
+    backgroundColor: COLOR_PRIMARY,
+    padding: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 25
   },
 
   closeButtonText: {
     color: "#fff",
-    fontWeight: "bold"
+    fontWeight: "bold",
+    fontSize: 15
   },
 
   center: {
@@ -354,11 +314,12 @@ const styles = StyleSheet.create({
 
   loadingText: {
     marginTop: 10,
-    fontSize: 16
+    fontSize: 16,
+    color: COLOR_SECONDARY
   },
 
   errorText: {
-    color: "red",
+    color: "#D32F2F",
     fontSize: 16,
     textAlign: "center"
   },

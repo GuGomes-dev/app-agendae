@@ -13,6 +13,9 @@ import CadastroUsuarioScreen from './telas/cadastros/cadastroUsuario'
 import CadastroTarefaScreen from './telas/cadastros/cadastroTarefa';
 import CadastroProjetoScreen from './telas/cadastros/cadastroProjeto';
 
+const COLOR_PRIMARY = "#10A19A";
+const COLOR_SECONDARY = "#3686B7";
+
 const Drawer = createDrawerNavigator();
 const Stack = createNativeStackNavigator();
 
@@ -22,16 +25,16 @@ function MenuDrawer(){
 
       screenOptions={{
         drawerStyle:{
-          backgroundColor: '#5B86B3',
+          backgroundColor: COLOR_SECONDARY,
         },
-          drawerActiveTintColor: '#fff',      // cor do texto ativo
-          drawerInactiveTintColor: '#e7d1ff', // cor do texto inativo
+          drawerActiveTintColor: '#fff',
+          drawerInactiveTintColor: '#CFEFEC',
           drawerLabelStyle: {
           fontSize: 16,
           fontWeight: 'bold',
         },
         headerStyle: {
-          backgroundColor: "#5B86B3",
+          backgroundColor: COLOR_SECONDARY,
         },
         headerTintColor: "#fff", 
         headerTitleStyle: {
@@ -43,8 +46,8 @@ function MenuDrawer(){
       <Drawer.Screen name="Home" component={HomeScreen}/>
       <Drawer.Screen name="Desenvolvedores" component={DevScreen}/>
       <Drawer.Screen name="Usuários" component={UserScreen}/>
-      <Drawer.Screen name="Projetos" component={ProjetoScreen}/>
-      <Drawer.Screen name="Cadastro Endereço" component={CadastroScreen}/>
+      <Drawer.Screen name="Planejamentos" component={ProjetoScreen}/>
+      
     </Drawer.Navigator>
   )
 }

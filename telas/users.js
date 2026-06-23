@@ -8,12 +8,14 @@ import {
   SafeAreaView,
   Modal
 } from "react-native";
-import React, { useState, useEffect, useCallback} from 'react';
+import React, { useState, useCallback } from 'react';
 import { useNavigation, useFocusEffect } from "@react-navigation/native";
-
 import axios from "axios";
 
-const API_URL = `http://ipDaMaquina:8000/api/usuario`
+const API_URL = `http://192.168.15.105:8000/api/usuario`;
+
+const COLOR_PRIMARY = "#10A19A";
+const COLOR_SECONDARY = "#3686B7";
 
 export default function HomeScreen() {
 
@@ -26,10 +28,10 @@ export default function HomeScreen() {
 
   const navigation = useNavigation();
 
-    useFocusEffect(
-      useCallback(() => {
-      setLoading(true)
-       
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+
       axios.get(API_URL)
         .then((response) => {
           setUsuarios(response.data);
@@ -40,85 +42,75 @@ export default function HomeScreen() {
           setError('Não foi possível carregar os Usuários.');
           setLoading(false);
         });
-    },[]));
+    }, [])
+  );
 
-    if (loading) {
-      return (
-          <View style={styles.center}>
-          <ActivityIndicator size="large" color="#0000ff" />
-          <Text style={styles.loadingText}>Carregando usuários...</Text>
-          </View>
-      );
-    }
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color={COLOR_SECONDARY} />
+        <Text style={styles.loadingText}>Carregando...</Text>
+      </View>
+    );
+  }
 
-    if (error) {
-      return (
-          <View style={styles.center}>
-          <Text style={styles.errorText}>{error}</Text>
-          </View>
-      );
-    }
+  if (error) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.errorText}>{error}</Text>
+      </View>
+    );
+  }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
 
       <FlatList
         data={usuarios}
         keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
 
         ListHeaderComponent={
-          <View>
-
-            {/* HEADER AZUL */}
-            <View style={styles.header}>
-              <Text style={styles.greeting}>Lista de Usuários</Text>
-              <Text style={styles.subtitle}>
-                Gerencie os usuários do aplicativo
-              </Text>
-            </View>
-
-            <Text style={styles.sectionTitle}>Usuários cadastrados</Text>
-
+          <View style={styles.topBar}>
+            <Text style={styles.appName}>Usuários</Text>
           </View>
         }
 
-        ListFooterComponent={
-          <TouchableOpacity 
-            style={styles.addButton}
-            onPress={() => navigation.navigate("CadastroUsuario")}>
-            <Text style={styles.addButtonText}>+ Novo usuário</Text>
-          </TouchableOpacity>
-        }
-
-        /* RENDER */
-        
         renderItem={({ item }) => (
           <TouchableOpacity
-            style={[styles.userCard]}
+            style={styles.row}
             onPress={() => {
               setSelectedUser(item);
               setModalVisible(true);
             }}
           >
-            <Text style={styles.userName}>{item.nome}</Text>
-            <Text style={styles.userEmail}>{item.email}</Text>
+            <Text style={styles.rowTitle}>{item.nome}</Text>
+            <Text style={styles.rowSubtitle}>{item.email}</Text>
           </TouchableOpacity>
         )}
+
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>Nenhum usuário cadastrado.</Text>
+        }
       />
 
-      {/* MODAL */}
-      <Modal visible={modalVisible} transparent animationType="fade">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalCard}>
+      <TouchableOpacity
+        style={styles.fab}
+        onPress={() => navigation.navigate("CadastroUsuario")}
+      >
+        <Text style={styles.fabIcon}>+</Text>
+      </TouchableOpacity>
 
-            <Text style={styles.modalTitle}>
-              {selectedUser?.nome}
-            </Text>
+      <Modal visible={modalVisible} transparent animationType="slide">
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalSheet}>
+
+            <View style={styles.modalHandle} />
+
+            <Text style={styles.modalTitle}>{selectedUser?.nome}</Text>
 
             <Text style={styles.modalLabel}>Email</Text>
-            <Text style={styles.modalText}>
-              {selectedUser?.email}
-            </Text>
+            <Text style={styles.modalText}>{selectedUser?.email}</Text>
 
             <TouchableOpacity
               style={styles.closeButton}
@@ -131,7 +123,7 @@ export default function HomeScreen() {
         </View>
       </Modal>
 
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -139,138 +131,133 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: "#F4F6FA",
-    padding: 20
+    backgroundColor: "#F2F7F7"
   },
 
-  /* HEADER */
-  header: {
-    marginTop: 10,
-    marginBottom: 20,
-    padding: 20,
-    borderRadius: 20,
-    alignItems: "center",
-    backgroundColor: "#5B86B3"
+  listContent: {
+    paddingHorizontal: 20,
+    paddingBottom: 100
   },
 
-  greeting: {
-    fontSize: 18,
+  topBar: {
+    paddingTop: 20,
+    paddingBottom: 15,
+    borderBottomWidth: 2,
+    borderBottomColor: COLOR_SECONDARY,
+    marginBottom: 15
+  },
+
+  appName: {
+    fontSize: 24,
     fontWeight: "bold",
-    color: "#fff"
+    color: COLOR_SECONDARY
   },
 
-  subtitle: {
-    color: "#E3F2FD",
-    marginTop: 5,
-    textAlign: "center"
-  },
-
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginBottom: 15,
-    color: "#3E5F87"
-  },
-
-  /* CARD */
-  userCard: {
+  row: {
     backgroundColor: "#fff",
-    padding: 18,
-    borderRadius: 12,
-    marginBottom: 12,
-    elevation: 3,
-    borderLeftWidth: 5,
-    borderLeftColor: "#3E5F87"
-  },
-
-  userName: {
-    fontSize: 16,
-    fontWeight: "600"
-  },
-
-  userEmail: {
-    fontSize: 13,
-    color: "#555",
-    marginTop: 2
-  },
-
-  userStatus: {
-    fontSize: 13,
-    marginTop: 4,
-    fontWeight: "bold"
-  },
-
-  /* BOTÃO */
-  addButton: {
-    backgroundColor: "#5B86B3",
+    borderRadius: 16,
     padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 20,
-    marginBottom: 30
+    marginBottom: 10,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2
   },
 
-  addButtonText: {
-    color: "#fff",
+  rowTitle: {
     fontSize: 16,
-    fontWeight: "bold"
+    fontWeight: "600",
+    color: "#333"
   },
 
-  /* MODAL */
+  rowSubtitle: {
+    fontSize: 13,
+    color: COLOR_SECONDARY,
+    marginTop: 3
+  },
+
+  emptyText: {
+    textAlign: "center",
+    marginTop: 40,
+    color: "#999"
+  },
+
+  fab: {
+    position: "absolute",
+    right: 24,
+    bottom: 30,
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: COLOR_PRIMARY,
+    justifyContent: "center",
+    alignItems: "center",
+    elevation: 5
+  },
+
+  fabIcon: {
+    color: "#fff",
+    fontSize: 30,
+    fontWeight: "bold",
+    marginTop: -2
+  },
+
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.5)",
-    justifyContent: "center",
-    alignItems: "center"
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "flex-end"
   },
 
-  modalCard: {
+  modalSheet: {
     backgroundColor: "#fff",
-    padding: 25,
-    borderRadius: 15,
-    width: "80%"
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    padding: 24,
+    paddingBottom: 35
+  },
+
+  modalHandle: {
+    width: 40,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#ddd",
+    alignSelf: "center",
+    marginBottom: 15
   },
 
   modalTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 10,
-    color: "#3E5F87"
+    color: COLOR_SECONDARY,
+    marginBottom: 8
   },
 
   modalLabel: {
-    fontSize: 13,
-    color: "#777",
+    fontSize: 12,
+    color: "#999",
     marginTop: 10
   },
 
   modalText: {
-    fontSize: 14,
-    marginTop: 3
-  },
-
-  modalBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    marginTop: 5,
-    alignSelf: "flex-start",
-    fontWeight: "bold",
-    backgroundColor: "#E0E0E0"
+    fontSize: 15,
+    color: "#333",
+    marginTop: 2
   },
 
   closeButton: {
-    backgroundColor: "#5B86B3",
-    padding: 12,
-    borderRadius: 10,
-    marginTop: 20,
-    alignItems: "center"
+    backgroundColor: COLOR_PRIMARY,
+    padding: 14,
+    borderRadius: 12,
+    alignItems: "center",
+    marginTop: 25
   },
 
   closeButtonText: {
     color: "#fff",
-    fontWeight: "bold"
+    fontWeight: "bold",
+    fontSize: 15
   },
+
   center: {
     flex: 1,
     justifyContent: "center",
@@ -279,12 +266,14 @@ const styles = StyleSheet.create({
 
   loadingText: {
     marginTop: 10,
-    fontSize: 16
+    fontSize: 16,
+    color: COLOR_SECONDARY
   },
 
   errorText: {
-    color: "red",
+    color: "#D32F2F",
     fontSize: 16,
     textAlign: "center"
   },
+
 });

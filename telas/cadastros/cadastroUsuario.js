@@ -12,7 +12,10 @@ import { useState } from "react";
 import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
 
-const API_URL = 'http://ipDaMaquina:8000/api/criar-usuario'
+const API_URL = 'http://192.168.15.105:8000/api/criar-usuario';
+
+const COLOR_PRIMARY = "#10A19A";
+const COLOR_SECONDARY = "#3686B7";
 
 export default function CadastroUsuarioScreen() {
   const [nome, setNome] = useState('');
@@ -22,8 +25,8 @@ export default function CadastroUsuarioScreen() {
 
   const navigation = useNavigation();
 
-  const enviarDados = () =>{
-    if(!nome || !email || !senha){
+  const enviarDados = () => {
+    if (!nome || !email || !senha) {
       Alert.alert('Preencha todos os dados do formulário!')
       return
     }
@@ -31,9 +34,9 @@ export default function CadastroUsuarioScreen() {
     setLoading(true)
 
     const dados = {
-      nome:nome,
-      email:email,
-      senha:senha
+      nome: nome,
+      email: email,
+      senha: senha
     }
 
     axios.post(API_URL, dados)
@@ -54,18 +57,18 @@ export default function CadastroUsuarioScreen() {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
 
-      <TouchableOpacity style = {styles.buttonVoltar} onPress={()=>navigation.goBack()}>
-          <Text style={styles.buttonText}> Voltar</Text>
+      <TouchableOpacity onPress={() => navigation.goBack()}>
+        <Text style={styles.backLink}>‹ Voltar</Text>
       </TouchableOpacity>
 
-      <View style={styles.header}>
-        <Text style={styles.title}>Novo Usuário</Text>
+      <View style={styles.topBar}>
+        <Text style={styles.appName}>Novo Usuário</Text>
       </View>
 
       <View style={styles.form}>
-        <Text style={styles.label}>Nome:</Text>
+        <Text style={styles.label}>Nome</Text>
         <TextInput
           style={styles.input}
           placeholder="Digite o seu nome..."
@@ -73,7 +76,7 @@ export default function CadastroUsuarioScreen() {
           onChangeText={setNome}
         />
 
-        <Text style={styles.label}>Email:</Text>
+        <Text style={styles.label}>Email</Text>
         <TextInput
           style={styles.input}
           placeholder="seuemail@email.com..."
@@ -83,7 +86,7 @@ export default function CadastroUsuarioScreen() {
           autoCapitalize="none"
         />
 
-        <Text style={styles.label}>Senha:</Text>
+        <Text style={styles.label}>Senha</Text>
         <TextInput
           style={styles.input}
           secureTextEntry
@@ -91,11 +94,13 @@ export default function CadastroUsuarioScreen() {
           onChangeText={setSenha}
         />
 
-        <TouchableOpacity style={styles.button}
+        <TouchableOpacity
+          style={styles.button}
           onPress={enviarDados}
-          disabled={loading}>
+          disabled={loading}
+        >
           {loading ? (
-            <ActivityIndicator color="#5B86B3"/>
+            <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.buttonText}>Salvar</Text>
           )}
@@ -108,41 +113,48 @@ export default function CadastroUsuarioScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F4F6FA",
-    padding: 20
+    backgroundColor: "#F2F7F7"
   },
 
-  header: {
-    backgroundColor: "#5B86B3",
+  content: {
     padding: 20,
-    borderRadius: 20,
-    marginBottom: 25,
-    alignItems: "center"
+    paddingBottom: 40
   },
 
-  title: {
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: "bold"
+  backLink: {
+    color: COLOR_SECONDARY,
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 15
   },
 
-  subtitle: {
-    color: "#E6EEF7",
-    marginTop: 6,
-    fontSize: 13
+  topBar: {
+    paddingBottom: 15,
+    borderBottomWidth: 2,
+    borderBottomColor: COLOR_SECONDARY,
+    marginBottom: 20
+  },
+
+  appName: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: COLOR_SECONDARY
   },
 
   form: {
     backgroundColor: "#fff",
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 20,
-    elevation: 3
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2
   },
 
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#3E5F87",
+    color: COLOR_SECONDARY,
     marginTop: 12,
     marginBottom: 6
   },
@@ -159,20 +171,11 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "#5B86B3",
+    backgroundColor: COLOR_PRIMARY,
     marginTop: 25,
     paddingVertical: 15,
     borderRadius: 14,
     alignItems: "center"
-  },
-
-  buttonVoltar: {
-    backgroundColor: "#5B86B3",
-    marginBottom: 25,
-    width: "25%",
-    padding: 15,
-    borderRadius: 14,
-    alignItems: "flex-start"
   },
 
   buttonText: {
