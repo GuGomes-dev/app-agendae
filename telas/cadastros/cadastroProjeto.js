@@ -13,8 +13,8 @@ import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
 import { Picker } from '@react-native-picker/picker';
 
-const API_INSERT = 'http://192.168.15.105:8000/api/criar-projeto';
-const API_VIEW = 'http://192.168.15.105:8000/api/usuario';
+const API_INSERT = 'http://192.168.15.16:8000/api/criar-projeto';
+const API_VIEW = 'http://192.168.15.16:8000/api/usuario';
 
 const COLOR_PRIMARY = "#10A19A";
 const COLOR_SECONDARY = "#3686B7";

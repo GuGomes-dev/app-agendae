@@ -12,7 +12,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useNavigation } from "@react-navigation/native";
 
-const API_URL = 'http://192.168.15.105:8000/api/criar-usuario';
+const API_URL = 'http://192.168.15.16:8000/api/criar-usuario';
 
 const COLOR_PRIMARY = "#10A19A";
 const COLOR_SECONDARY = "#3686B7";
